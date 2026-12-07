@@ -1316,7 +1316,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
       <div class="page-head">
         <p class="eyebrow">Leaderboard</p>
         <h1 class="page-title">랭킹</h1>
-        <p class="page-sub">순위는 <b>마스터한 문제 수</b>(2번 연속 정답) 기준이에요. 같으면 푼 문제 수로 비교해요.</p>
+        <p class="page-sub">순위는 <b>마스터한 문제 수</b>(2번 연속 정답) 기준이에요. 같으면 누적 풀이 수로 비교해요. 기록을 초기화해도 누적은 그대로예요.</p>
       </div>`;
 
     if (!SHEET_URL) {
