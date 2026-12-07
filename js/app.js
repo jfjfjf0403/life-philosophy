@@ -839,7 +839,7 @@
       </div>
       <div class="modes">
         ${mode('warmup', 'zap', 't-amber', 'STEP 1', '워밍업', '객관식 · OX · 단답형으로 개념 다지기', count((q) => ['mc', 'ox', 'short'].includes(q.type)))}
-        ${mode('exam', 'pencil', 't-violet', 'STEP 2 · 추천', '실전 모의고사', '실제 시험 구성 그대로: 빈칸 20 + 서술형 5', 25, 'featured')}
+        ${mode('exam', 'pencil', 't-violet', 'STEP 2 · 추천', '실전 모의고사', '빈칸 20 + 서술형 5 · 안 푼 문제부터 나와요', 25, 'featured')}
         ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '틀린 문제를 2번 연속 맞힐 때까지 계속 나와요', pending)}
       </div>
       <div class="modes-sub">
@@ -879,11 +879,17 @@
     let limited = false;
     let ordered = false;
     const pick = (fn) => QUESTIONS.filter(fn).map((q) => q.id);
+    // 우선순위: 안 푼 문제(무작위) → 아직 마스터 못 한 문제(오래전에 푼 순) → 마스터한 문제(오래전에 푼 순)
+    const byPriority = (list) => {
+      const key = (id) => { const p = prog(id); return p ? [p.m ? 2 : 1, p.t || 0] : [0, 0]; };
+      return shuffle(list).sort((a, b) => { const A = key(a), B = key(b); return A[0] - B[0] || A[1] - B[1]; });
+    };
     switch (mode) {
       case 'all': ids = pick(() => true); label = '전체 섞기'; limited = true; break;
       case 'warmup': ids = pick((q) => ['mc', 'ox', 'short'].includes(q.type)); label = '워밍업'; limited = true; break;
       case 'exam': // 실제 시험 구성: 빈칸 20 + 서술형 5 (빈칸 먼저, 서술형 나중)
-        ids = shuffle(pick((q) => q.type === 'blank')).slice(0, 20).concat(shuffle(pick((q) => q.type === 'essay')).slice(0, 5));
+        ids = shuffle(byPriority(pick((q) => q.type === 'blank')).slice(0, 20))
+          .concat(shuffle(byPriority(pick((q) => q.type === 'essay')).slice(0, 5)));
         label = '실전 모의고사'; ordered = true; break;
       case 'essay': ids = pick((q) => q.type === 'essay'); label = '서술형 집중'; limited = true; break;
       case 'unseen': ids = pick((q) => !prog(q.id)); label = '안 푼 문제'; limited = true; break;
