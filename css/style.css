@@ -1097,3 +1097,7 @@ textarea.field { min-height: 100px; resize: vertical; }
 /* 서술형 문제의 상황 박스 */
 .q-story { margin: 4px 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border-left: 4px solid var(--accent); font-size: 15.5px; line-height: 1.75; color: var(--ink); }
 .q-story-name { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; color: var(--accent); }
+
+/* 사이드바 제작자 표시 */
+.sidebar-note { letter-spacing: .02em; }
+.sidebar-note b { font-weight: 800; letter-spacing: .06em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
