@@ -542,10 +542,19 @@
         </div>
         ${c.star ? `<span class="chip chip-gold">${icon('star', 'icon-sm')} 시험 포인트</span>` : ''}
       </div>
+      ${c.oneLine ? `<div class="c-oneline"><span>한 줄 요약</span>${rich(c.oneLine)}</div>` : ''}
+      ${c.easy ? `<div class="c-easy"><div class="c-label">${icon('sparkle', 'icon-sm')} 쉽게 말하면</div><p>${rich(c.easy)}</p></div>` : ''}
       <div class="concept-body">
+        ${c.easy ? '<div class="c-label">교재 내용</div>' : ''}
         ${(c.body || []).map((p) => `<p>${rich(p)}</p>`).join('')}
-        ${c.points && c.points.length ? `<ul class="concept-points">${c.points.map((p) => `<li>${rich(p)}</li>`).join('')}</ul>` : ''}
       </div>
+      ${c.exps && c.exps.length ? `<div class="c-exps"><div class="c-label">${icon('zap', 'icon-sm')} 사고실험 · 서술형 대비</div>${c.exps.map((x) => `
+        <div class="exp">
+          <div class="exp-name">${esc(x.name)}</div>
+          <div class="exp-story"><b>상황</b>${esc(x.story)}</div>
+          <div class="exp-mean"><b>그래서?</b><span class="exp-ans">${esc(x.meaning)}</span></div>
+        </div>`).join('')}</div>` : ''}
+      ${c.points && c.points.length ? `<div class="c-points"><div class="c-label">${icon('help', 'icon-sm')} 헷갈리지 말기</div><ul class="concept-points">${c.points.map((p) => `<li>${rich(p)}</li>`).join('')}</ul></div>` : ''}
       ${!opts.modal && qn ? `<div class="concept-foot">
         <button class="btn btn-soft btn-sm" data-act="start" data-mode="concept" data-concept="${esc(c.id)}">${icon('pencil', 'icon-sm')} 이 개념 문제 풀기 · ${qn}</button>
       </div>` : ''}
@@ -622,7 +631,7 @@
           <div class="hero-actions">
             ${state.session
               ? `<button class="btn btn-lg btn-white" data-act="go" data-to="#/quiz">${icon('play')} 이어서 풀기</button>`
-              : `<button class="btn btn-lg btn-white" data-act="start" data-mode="exam">${icon('play')} 실전 시작</button>`}
+              : `<button class="btn btn-lg btn-white" data-act="start" data-mode="exam">${icon('play')} 모의고사 시작</button>`}
             <button class="btn btn-lg btn-glass" data-act="go" data-to="#/concepts">${icon('book')} 개념정리</button>
           </div>
         </section>
@@ -659,7 +668,7 @@
       <div class="steps">
         ${step(1, 'book', 't-green', '개념정리 읽기', '가리기 모드를 켜고 핵심 용어를 떠올리며 한 바퀴', 'data-act="go" data-to="#/concepts"', '읽으러 가기')}
         ${step(2, 'zap', 't-amber', '워밍업', `객관식 · OX · 단답형 ${countType(['mc', 'ox', 'short'])}문제로 개념 다지기`, 'data-act="start" data-mode="warmup"', '시작하기')}
-        ${step(3, 'pencil', 't-violet', '실전', `시험 형식 그대로 빈칸 · 서술형 ${countType(['blank', 'essay'])}문제`, 'data-act="start" data-mode="exam"', '시작하기')}
+        ${step(3, 'pencil', 't-violet', '실전 모의고사', '실제 시험처럼 빈칸 20 + 서술형 5. 여러 판 돌리기', 'data-act="start" data-mode="exam"', '시작하기')}
         ${step(4, 'repeat', 't-rose', '오답 반복', st.pending ? `틀린 ${st.pending}문제를 2번 연속 맞힐 때까지` : '틀린 문제가 생기면 여기서 반복해요', 'data-act="start" data-mode="wrong"', '시작하기')}
       </div>
     `;
@@ -728,7 +737,7 @@
         const cs = (w.concepts || []).filter((c) => {
           if (s.starOnly && !c.star) return false;
           if (!qn) return true;
-          return norm([c.title, c.thinker, (c.body || []).join(' '), (c.points || []).join(' ')].join(' ')).includes(qn);
+          return norm([c.title, c.thinker, c.oneLine, c.easy, (c.body || []).join(' '), (c.points || []).join(' '), (c.exps || []).map((x) => x.name + ' ' + x.story + ' ' + x.meaning).join(' ')].join(' ')).includes(qn);
         });
         const tables = qn ? [] : (w.tables || []);
         if (!cs.length && !tables.length) return '';
@@ -756,7 +765,7 @@
       e.currentTarget.classList.toggle('on', s.hide);
       list.classList.toggle('hide-mode', s.hide);
       $('#revealAll').hidden = !s.hide;
-      $$('.term.revealed', list).forEach((t) => t.classList.remove('revealed'));
+      $$('.term.revealed, .exp-ans.revealed', list).forEach((t) => t.classList.remove('revealed'));
     });
     $('#starT').addEventListener('click', (e) => {
       s.starOnly = !s.starOnly;
@@ -765,13 +774,13 @@
       draw();
     });
     $('#revealAll').addEventListener('click', () => {
-      const terms = $$('.term', list);
+      const terms = $$('.term, .exp-ans', list);
       const allShown = terms.every((t) => t.classList.contains('revealed'));
       terms.forEach((t) => t.classList.toggle('revealed', !allShown));
       $('#revealAll').textContent = allShown ? '모두 보이기' : '다시 가리기';
     });
     const toggleTerm = (t) => { if (list.classList.contains('hide-mode')) t.classList.toggle('revealed'); };
-    list.addEventListener('click', (e) => { const t = e.target.closest('.term'); if (t) toggleTerm(t); });
+    list.addEventListener('click', (e) => { const t = e.target.closest('.term, .exp-ans'); if (t) toggleTerm(t); });
     list.addEventListener('keydown', (e) => {
       const t = e.target.closest('.term');
       if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleTerm(t); }
@@ -830,10 +839,11 @@
       </div>
       <div class="modes">
         ${mode('warmup', 'zap', 't-amber', 'STEP 1', '워밍업', '객관식 · OX · 단답형으로 개념 다지기', count((q) => ['mc', 'ox', 'short'].includes(q.type)))}
-        ${mode('exam', 'pencil', 't-violet', 'STEP 2 · 추천', '실전', '시험 형식 그대로 빈칸 · 서술형', count((q) => ['blank', 'essay'].includes(q.type)), 'featured')}
+        ${mode('exam', 'pencil', 't-violet', 'STEP 2 · 추천', '실전 모의고사', '실제 시험 구성 그대로: 빈칸 20 + 서술형 5', 25, 'featured')}
         ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '틀린 문제를 2번 연속 맞힐 때까지 계속 나와요', pending)}
       </div>
       <div class="modes-sub">
+        ${compact('essay', 'pencil', 't-rose', '서술형 집중', '사고실험이 의미하는 것 쓰기', count((q) => q.type === 'essay'))}
         ${compact('all', 'shuffle', 't-sky', '전체 섞기', '모든 유형을 무작위로', QUESTIONS.length)}
         ${compact('unseen', 'sparkle', 't-green', '안 푼 문제', '아직 한 번도 안 푼 문제만', unseen)}
       </div>
@@ -867,11 +877,15 @@
     let label = '';
     let repeat = false;
     let limited = false;
+    let ordered = false;
     const pick = (fn) => QUESTIONS.filter(fn).map((q) => q.id);
     switch (mode) {
       case 'all': ids = pick(() => true); label = '전체 섞기'; limited = true; break;
       case 'warmup': ids = pick((q) => ['mc', 'ox', 'short'].includes(q.type)); label = '워밍업'; limited = true; break;
-      case 'exam': ids = pick((q) => ['blank', 'essay'].includes(q.type)); label = '실전'; limited = true; break;
+      case 'exam': // 실제 시험 구성: 빈칸 20 + 서술형 5 (빈칸 먼저, 서술형 나중)
+        ids = shuffle(pick((q) => q.type === 'blank')).slice(0, 20).concat(shuffle(pick((q) => q.type === 'essay')).slice(0, 5));
+        label = '실전 모의고사'; ordered = true; break;
+      case 'essay': ids = pick((q) => q.type === 'essay'); label = '서술형 집중'; limited = true; break;
       case 'unseen': ids = pick((q) => !prog(q.id)); label = '안 푼 문제'; limited = true; break;
       case 'week': ids = pick((q) => q.week === opts.week); label = `${opts.week}주차`; break;
       case 'type': ids = pick((q) => q.type === opts.type); label = TYPE_LABEL[opts.type] || '유형별'; break;
@@ -884,7 +898,7 @@
       toast(mode === 'wrong' ? '오답 대기 중인 문제가 없어요 👏' : '풀 문제가 없어요');
       return;
     }
-    ids = shuffle(ids);
+    if (!ordered) ids = shuffle(ids);
     if (limited && state.settings.limit > 0) ids = ids.slice(0, state.settings.limit);
     state.session = { mode, label, repeat, queue: ids, total: ids.length, results: [], answered: null, started: Date.now() };
     save();
@@ -936,7 +950,7 @@
         <div class="qactions"><span class="hint">빈칸 ${q.blanks.length}개 · 띄어쓰기는 상관없어요</span><button class="btn btn-accent" id="submitBtn">제출하기</button></div>`;
       hints = '<kbd>Enter</kbd> 다음 빈칸 / 제출';
     } else if (q.type === 'essay') {
-      body = `<p class="qtext">${rich(q.q)}</p>
+      body = `${q.story ? `<div class="q-story"><span class="q-story-name">${esc(q.storyName || '상황')}</span>${esc(q.story)}</div>` : ''}<p class="qtext">${rich(q.q)}</p>
         <textarea class="answer-input" id="ans" placeholder="시험지에 쓰듯이 답을 적어보세요. 다 쓰면 모범답안과 비교해요."></textarea>
         <div class="qactions"><span class="hint">핵심 키워드가 들어갔는지 자동으로 체크해요</span><button class="btn btn-accent" id="submitBtn">제출하기</button></div>`;
       hints = '<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 제출';

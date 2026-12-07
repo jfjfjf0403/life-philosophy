@@ -609,7 +609,7 @@ mark.point { background: linear-gradient(transparent 58%, var(--mark) 58%); colo
 
 /* ---------- 문제 풀기: 모드 선택 ---------- */
 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.modes-sub { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+.modes-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
 .mode {
   position: relative;
   display: flex; flex-direction: column;
@@ -1071,3 +1071,29 @@ textarea.field { min-height: 100px; resize: vertical; }
 /* 엄격 채점 안내 */
 .strict-note { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft, rgba(245, 158, 11, .12)); color: var(--ink-2); font-size: 13.5px; font-weight: 600; }
 .strict-note .icon { color: var(--warn, #f59e0b); flex: none; }
+
+/* ---------- 개념 카드: 쉬운 설명 · 사고실험 ---------- */
+.c-label { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--ink-3); }
+.c-label .icon { color: var(--accent); }
+.c-oneline { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-weight: 700; font-size: 15.5px; line-height: 1.55; letter-spacing: -0.02em; }
+.c-oneline > span { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 800; vertical-align: 1px; }
+.c-easy { margin-top: 12px; padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--line-strong); }
+.c-easy p { margin: 0; color: var(--ink-2); line-height: 1.75; }
+.concept-body .c-label { margin-top: 16px; }
+.c-exps { margin-top: 14px; }
+.exp { padding: 14px 16px; margin-bottom: 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.exp-name { font-weight: 800; font-size: 14.5px; letter-spacing: -0.02em; margin-bottom: 8px; }
+.exp-story, .exp-mean { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.7; }
+.exp-story { color: var(--ink-2); }
+.exp-mean { margin-top: 6px; }
+.exp-story > b, .exp-mean > b { flex: none; width: 52px; font-size: 12px; font-weight: 800; padding-top: 3px; color: var(--ink-3); }
+.exp-mean > b { color: var(--accent); }
+.exp-ans { font-weight: 650; color: var(--ink); transition: filter .2s; }
+.hide-mode .exp-ans { filter: blur(6px); cursor: pointer; user-select: none; }
+.hide-mode .exp-ans.revealed { filter: none; user-select: auto; }
+.c-points { margin-top: 14px; }
+.c-points .concept-points { margin-top: 0; }
+
+/* 서술형 문제의 상황 박스 */
+.q-story { margin: 4px 0 14px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border-left: 4px solid var(--accent); font-size: 15.5px; line-height: 1.75; color: var(--ink); }
+.q-story-name { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; color: var(--accent); }
