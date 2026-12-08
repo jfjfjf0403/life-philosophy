@@ -962,6 +962,8 @@
         <div class="qactions"><span class="hint">핵심 키워드가 들어갔는지 자동으로 체크해요</span><button class="btn btn-accent" id="submitBtn">제출하기</button></div>`;
       hints = '<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 제출';
     }
+    // 사고실험을 번호로만 언급하는 문제에는 사고실험 내용을 위에 보여 줌
+    if (q.story && q.type !== 'essay') body = `<div class="q-story"><span class="q-story-name">${esc(q.storyName || '사고실험 내용')}</span>${esc(q.story)}</div>` + body;
 
     view.innerHTML = `
       <div class="quiz">
