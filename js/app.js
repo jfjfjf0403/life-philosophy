@@ -1098,8 +1098,7 @@
     if (retry && last && last.qid === qid) {
       const p = prog(qid);
       if (!(p && p.m)) {
-        if (last.ok) s.queue.push(qid);                                // 한 번 맞힘 → 맨 뒤로
-        else s.queue.splice(Math.min(2, s.queue.length), 0, qid);      // 틀림 → 두 문제 뒤에 다시
+        s.queue.push(qid); // 맞혔지만 아직 마스터 전이거나 틀림 → 맨 뒤로 보내 다시 나오게
       }
     }
     s.answered = null;
