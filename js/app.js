@@ -857,6 +857,7 @@
         ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '빈칸·객관식 오답을 2번 연속 맞힐 때까지 (서술형은 따로)', pending)}
       </div>
       <div class="modes-sub">
+        ${compact('essay-top', 'star', 't-amber', '서술형 핵심 10', '가장 나올 만한 사고실험 10개 주제', ESSAY_TOP.filter((id) => QMAP[id]).length)}
         ${typeCard('essay', 'pencil', 't-rose', '서술형만 모아 풀기', '사고실험이 의미하는 것 쓰기')}
         ${compact('wrong-essay', 'repeat', 't-rose', '서술형 오답 반복', '틀리거나 애매했던 서술형만', pendingEssay)}
         ${typeCard('mc', 'check', 't-amber', '객관식만 모아 풀기', '퀴즈 원문 객관식')}
@@ -888,6 +889,9 @@
     }));
   }
 
+  // 시험에 나올 가능성이 가장 높은 서술형 (퀴즈에 나왔고 강의에서 강조): 10개 주제
+  const ESSAY_TOP = ['e-veil', 'e-idol', 'e-drowning', 'e-chickengame', 'e-bat', 'e-mary', 'e-chinese', 'e-zombie', 'e-inverted', 'e-vat', 'e-clock-stopped', 'e-watch'];
+
   function startSession(mode, opts) {
     opts = opts || {};
     let ids = [];
@@ -914,6 +918,7 @@
       case 'type': ids = pick((q) => q.type === opts.type); label = (TYPE_LABEL[opts.type] || '유형별') + '만 모아 풀기'; break;
       case 'concept': ids = pick((q) => q.conceptId === opts.concept); label = (CONCEPTS[opts.concept] || {}).title || '개념별'; break;
       case 'wrong': ids = wrongPendingIds().filter((id) => QMAP[id].type !== 'essay'); label = '오답 반복 (빈칸·객관식)'; repeat = true; break;
+      case 'essay-top': ids = ESSAY_TOP.filter((id) => QMAP[id]); label = '서술형 핵심 10'; break;
       case 'wrong-essay': ids = wrongPendingIds().filter((id) => QMAP[id].type === 'essay'); label = '서술형 오답 반복'; repeat = true; break;
       case 'custom': ids = (opts.ids || []).filter((id) => QMAP[id]); label = opts.label || '선택한 문제'; repeat = true; break;
       default: return;
