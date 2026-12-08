@@ -815,6 +815,13 @@
         <span class="mode-desc">${desc}</span>
         <span class="mode-foot"><span class="mode-count"><b>${n}</b> 문제</span><span class="mode-go">시작 ${icon('arrow')}</span></span>
       </button>`;
+    // 유형 하나만 전부 모아 풀기 (문제 수 설정과 상관없이 해당 유형 전부)
+    const typeCard = (t, ic, tint, title, desc) => `
+      <button class="card mode compact" data-act="start" data-mode="type" data-type="${t}">
+        <span class="ico-box ${tint}">${icon(ic)}</span>
+        <span><span class="mode-title" style="display:block">${title}</span><span class="mode-desc">${desc}</span></span>
+        <span class="mode-count"><b>${count((q) => q.type === t)}</b> 문제</span>
+      </button>`;
     const compact = (m, ic, tint, title, desc, n) => `
       <button class="card mode compact" data-act="start" data-mode="${m}">
         <span class="ico-box ${tint}">${icon(ic)}</span>
@@ -844,7 +851,9 @@
         ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '틀린 문제를 2번 연속 맞힐 때까지 계속 나와요', pending)}
       </div>
       <div class="modes-sub">
-        ${compact('essay', 'pencil', 't-rose', '서술형 집중', '사고실험이 의미하는 것 쓰기', count((q) => q.type === 'essay'))}
+        ${typeCard('essay', 'pencil', 't-rose', '서술형만 모아 풀기', '사고실험이 의미하는 것 쓰기')}
+        ${typeCard('mc', 'check', 't-amber', '객관식만 모아 풀기', '퀴즈 원문 객관식')}
+        ${typeCard('blank', 'target', 't-violet', '빈칸만 모아 풀기', '시험과 같은 괄호 넣기')}
         ${compact('all', 'shuffle', 't-sky', '전체 섞기', '모든 유형을 무작위로', QUESTIONS.length)}
         ${compact('unseen', 'sparkle', 't-green', '안 푼 문제', '아직 한 번도 안 푼 문제만', unseen)}
       </div>
@@ -895,7 +904,7 @@
       case 'essay': ids = pick((q) => q.type === 'essay'); label = '서술형 집중'; limited = true; break;
       case 'unseen': ids = pick((q) => !prog(q.id)); label = '안 푼 문제'; limited = true; break;
       case 'week': ids = pick((q) => q.week === opts.week); label = `${opts.week}주차`; break;
-      case 'type': ids = pick((q) => q.type === opts.type); label = TYPE_LABEL[opts.type] || '유형별'; break;
+      case 'type': ids = pick((q) => q.type === opts.type); label = (TYPE_LABEL[opts.type] || '유형별') + '만 모아 풀기'; break;
       case 'concept': ids = pick((q) => q.conceptId === opts.concept); label = (CONCEPTS[opts.concept] || {}).title || '개념별'; break;
       case 'wrong': ids = wrongPendingIds(); label = '오답 반복'; repeat = true; break;
       case 'custom': ids = (opts.ids || []).filter((id) => QMAP[id]); label = opts.label || '선택한 문제'; repeat = true; break;
