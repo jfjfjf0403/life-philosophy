@@ -551,6 +551,42 @@
     });
   })();
 
+  // ---------------------------------------------------------------- 핵심 문제만 남기기 (최종)
+  // 같은 사실을 여러 형태로 묻던 문제를 정리: 사실 하나당 빈칸 1개, 퀴즈·강의 강조 사고실험만 서술형
+  (function () {
+    const KEEP = new Set([
+      // 5장 빈칸
+      'w5-b01', 'k-w5-b03-2', 'w5-b06', 'w5-b07', 'k-w5-b08-2', 'w5-b11', 'r5-01', 'w5-b12', 'w5-b13', 'w5-b14', 'w5-b15',
+      'w5-b17', 'w5-b18', 'w5-b19', 'w5-b20', 'k-w5-b21-1', 'w5-b22', 'w5-b23', 'w5-b24', 'w5-b25', 'q5-01',
+      // 6장 빈칸
+      'w6-b01', 'w6-b02', 'w6-b03', 'k-w6-b04-1', 'k-w6-b06-1', 'q6-03', 'w6-b11', 'w6-b12', 'w6-b13', 'k-w6-b14-1',
+      'w6-b15', 'w6-b17', 'w6-b19', 'q6-02', 'w6-b21', 'w6-b40', 'k-w6-b23-1', 'k-w6-b23-2',
+      // 7장 빈칸
+      'w7-b01', 'k-w7-b02-1', 'k-w7-b03-1', 'w7-b04', 'w7-b06', 'w7-b07', 'w7-b08', 'w7-b12', 'w7-b14', 'w7-b44', 'k-w7-b43-1',
+      'w7-b15', 'w7-b17', 'w7-b18', 'w7-b19', 'w7-b20', 'w7-b21', 'w7-b22', 'w7-b40', 'q7-01', 'w7-b23', 'w7-b24', 'w7-b25',
+      'r7-01', 'r7-02',
+      // 8장 빈칸
+      'w8-b01', 'w8-b02', 'w8-b03', 'w8-b05', 'w8-b07', 'w8-b08', 'w8-b09', 'w8-b10', 'k-w8-b11-1', 'w8-b11', 'w8-b12',
+      'w8-b19', 'k-w8-b40-2', 'q8-01',
+      // 9장 빈칸
+      'w9-b01', 'w9-b02', 'w9-b03', 'k-w9-b04-1', 'w9-b05', 'w9-b06', 'w9-b07', 'k-w9-b08-1', 'k-w9-b09-1', 'w9-b08',
+      'w9-b11', 'w9-b12', 'w9-b13', 'k-q9-02-1', 'w9-b14', 'w9-b15', 'k-q9-01-1', 'w9-b16', 'w9-b20', 'w9-b17', 'w9-b18',
+      'w9-b25', 'w9-b19', 'w9-b21', 'w9-b24',
+      // 서술형
+      'w5-e10', 'e-hobbes', 'e-chickengame', 'e-socrates', 'e-hitler', 'e-veil', 'e-idol', 'e-drowning', 'e-lifeboat',
+      'w6-e10', 'e-demon-mind', 'e-innerspace', 'e-water', 'e-bat', 'e-mary', 'e-beetle', 'e-clock', 'e-turing', 'e-chinese',
+      'e-zombie', 'e-inverted', 'e-cfiber',
+      'w7-e10', 'w7-e11', 'r7-e01', 'e-cave', 'e-wax', 'e-dream', 'e-demon', 'e-vat', 'e-scope', 'e-clock-stopped',
+      'r8-e01', 'e-inferiority', 'e-chicken', 'e-begging', 'e-duckrabbit',
+      'e-innocent', 'e-island', 'e-firstcause', 'e-watch', 'e-pascal', 'e-evil', 'e-dog', 'e-punish',
+    ]);
+    for (let i = Q.length - 1; i >= 0; i--) {
+      const q = Q[i];
+      if (q.type === 'mc') continue; // 퀴즈 원문은 전부 유지
+      if (!KEEP.has(q.id)) Q.splice(i, 1);
+    }
+  })();
+
   window.QUESTION_BANK = {
     meta: { sample: false, updated: '2026-12-08' },
     questions: Q,

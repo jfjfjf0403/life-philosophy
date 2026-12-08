@@ -668,7 +668,7 @@
       <h2 class="section-title">오늘의 공부 순서 <small>위에서부터 차례대로</small></h2>
       <div class="steps">
         ${step(1, 'book', 't-green', '개념정리 읽기', '가리기 모드를 켜고 핵심 용어를 떠올리며 한 바퀴', 'data-act="go" data-to="#/concepts"', '읽으러 가기')}
-        ${step(2, 'zap', 't-amber', '워밍업', `객관식 · OX · 단답형 ${countType(['mc', 'ox', 'short'])}문제로 개념 다지기`, 'data-act="start" data-mode="warmup"', '시작하기')}
+        ${step(2, 'zap', 't-amber', '워밍업', `퀴즈 원문 객관식 ${countType(['mc', 'ox', 'short'])}문제로 개념 다지기`, 'data-act="start" data-mode="warmup"', '시작하기')}
         ${step(3, 'pencil', 't-violet', '실전 모의고사', '실제 시험처럼 빈칸 20 + 서술형 5. 여러 판 돌리기', 'data-act="start" data-mode="exam"', '시작하기')}
         ${step(4, 'repeat', 't-rose', '오답 반복', st.pending ? `틀린 ${st.pending}문제를 2번 연속 맞힐 때까지` : '틀린 문제가 생기면 여기서 반복해요', 'data-act="start" data-mode="wrong"', '시작하기')}
       </div>
@@ -839,7 +839,7 @@
         <button class="btn btn-ghost btn-sm" id="resetOpen" type="button">${icon('repeat', 'icon-sm')} 기록 초기화</button>
       </div>
       <div class="modes">
-        ${mode('warmup', 'zap', 't-amber', 'STEP 1', '워밍업', '객관식 · OX · 단답형으로 개념 다지기', count((q) => ['mc', 'ox', 'short'].includes(q.type)))}
+        ${mode('warmup', 'zap', 't-amber', 'STEP 1', '워밍업', '퀴즈 원문 객관식으로 개념 다지기', count((q) => ['mc', 'ox', 'short'].includes(q.type)))}
         ${mode('exam', 'pencil', 't-violet', 'STEP 2 · 추천', '실전 모의고사', '빈칸 20 + 서술형 5 · 안 푼 문제부터 나와요', 25, 'featured')}
         ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '틀린 문제를 2번 연속 맞힐 때까지 계속 나와요', pending)}
       </div>
