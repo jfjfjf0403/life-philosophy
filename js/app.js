@@ -198,7 +198,7 @@
 
   // ---------------------------------------------------------------- 기록
   function prog(qid) { return state.progress[qid]; }
-  function isPending(qid) { const p = prog(qid); return !!(p && p.w > 0 && !p.m); }
+  function isPending(qid) { const p = prog(qid); return !!(p && p.w > 0 && !p.m && !p.x); }
   function wrongPendingIds() { return QUESTIONS.filter((q) => isPending(q.id)).map((q) => q.id); }
 
   function stats() {
@@ -210,7 +210,7 @@
       attempts += p.a;
       correct += p.c;
       if (p.m) mastered++;
-      if (p.w > 0 && !p.m) pending++;
+      if (p.w > 0 && !p.m && !p.x) pending++;
     });
     return {
       total: QUESTIONS.length, solved, attempts, correct, mastered, pending,
@@ -236,6 +236,7 @@
       if (p.s >= needStreak(p)) p.m = true;
     } else {
       p.w++;
+      p.x = false; // 다시 틀리면 오답노트로 돌아옴
       p.s = 0;
       p.m = false;
     }
@@ -492,6 +493,12 @@
       showConceptModal(el.dataset.id);
     } else if (act === 'report') {
       openReport(el.dataset.id);
+    } else if (act === 'exclude') {
+      const p = prog(el.dataset.id);
+      if (p) { p.x = true; save(); updateChrome(); }
+      toast('오답노트에서 뺐어요. 다시 틀리면 돌아와요');
+      if (location.hash.startsWith('#/wrong') || location.hash.startsWith('#/cram')) route();
+      else { el.disabled = true; el.textContent = '오답노트에서 뺐어요'; }
     } else if (act === 'discard') {
       state.session = null;
       save();
@@ -1107,7 +1114,7 @@
     const retry = s.repeat || (s.missed && s.missed.includes(qid));
     if (retry && last && last.qid === qid) {
       const p = prog(qid);
-      if (!(p && p.m)) {
+      if (!(p && (p.m || p.x))) {
         s.queue.push(qid); // 맞혔지만 아직 마스터 전이거나 틀림 → 맨 뒤로 보내 다시 나오게
       }
     }
@@ -1217,6 +1224,7 @@
         <div class="fb-actions">
           ${concept ? `<button class="btn btn-soft btn-sm" data-act="concept" data-id="${esc(q.conceptId)}">${icon('book', 'icon-sm')} 개념 보기</button>` : ''}
           <button class="btn btn-ghost btn-sm" data-act="report" data-id="${esc(q.id)}">${icon('flag', 'icon-sm')} 문제 신고</button>
+          ${kind === 'bad' ? `<button class="btn btn-ghost btn-sm" data-act="exclude" data-id="${esc(q.id)}">${icon('x', 'icon-sm')} 오답노트에서 제외</button>` : ''}
           ${kind === 'near' ? '<button class="btn btn-soft btn-sm" id="acceptBtn" style="margin-left:auto">오타로 인정하기</button>' : ''}
           ${isSelf ? '' : `<button class="btn btn-primary" id="nextBtn" ${kind === 'near' ? 'style="margin-left:0"' : ''}>${kind === 'near' ? '틀린 걸로 하고 다음' : '다음 문제'} ${icon('arrow', 'icon-sm')}</button>`}
         </div>
@@ -1415,6 +1423,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
         <div class="fb-actions">
           ${concept ? `<button class="btn btn-soft btn-sm" data-act="concept" data-id="${esc(q.conceptId)}">${icon('book', 'icon-sm')} 개념 보기</button>` : ''}
           <button class="btn btn-ghost btn-sm" data-act="report" data-id="${esc(q.id)}">${icon('flag', 'icon-sm')} 문제 신고</button>
+          ${isPending(q.id) ? `<button class="btn btn-ghost btn-sm" data-act="exclude" data-id="${esc(q.id)}">${icon('x', 'icon-sm')} 오답노트에서 제외</button>` : ''}
           <span class="fb-source" style="margin:0 0 0 auto">${q.week}주차 · 출처: ${esc(q.source || '-')}</span>
         </div>
       </div>
@@ -1445,7 +1454,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
 
   function renderCram() {
     // 내가 틀린 문제: 아직 못 맞힌 것 먼저, 많이 틀린 순, 최근 순
-    const mine = QUESTIONS.filter((q) => { const p = prog(q.id); return p && p.w > 0; })
+    const mine = QUESTIONS.filter((q) => { const p = prog(q.id); return p && p.w > 0 && !p.x; })
       .sort((a, b) => {
         const A = prog(a.id), B = prog(b.id);
         return (A.m - B.m) || (B.w - A.w) || (B.t - A.t);
