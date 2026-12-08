@@ -1095,6 +1095,28 @@
     self: { cls: 'neutral', icon: 'pencil', text: '모범답안과 비교해 보세요' },
   };
 
+
+  // 문제 해설 블록 (피드백·오답노트 공용)
+  function explainHTML(q) {
+    const G = window.GLOSSARY || {};
+    const c = CONCEPTS[q.conceptId];
+    const rows = [];
+    const terms = q.type === 'blank' ? q.blanks.map((b) => b[0]) : q.type === 'short' ? [q.answers[0]] : [];
+    const defs = terms.filter((t) => G[t]).map((t) => '<li><b>' + esc(t) + '</b> — ' + esc(G[t]) + '</li>');
+    if (defs.length) rows.push(['정답 뜻', '<ul class="ex-list">' + defs.join('') + '</ul>']);
+    if (q.type === 'essay') {
+      const kws = (q.keywords || []).map((g) => '<span class="ex-kw">' + esc(g[0]) + '</span>').join('');
+      rows.push(['채점 포인트', (kws ? '<div class="ex-kws">' + kws + '</div>' : '')
+        + '<div class="ex-howto">이렇게 쓰면 돼요: ① 상황을 한마디로 요약 → ② 그래서 무엇을 보여 주는지 → ③ 어떤 이론을 지지하거나 반박하는지. 위 단어가 들어가면 시험에서도 핵심을 쓴 거예요.</div>']);
+    }
+    if (q.explanation) rows.push(['해설', rich(q.explanation)]);
+    if (c) {
+      rows.push(['쉽게 말하면', '<div class="ex-one">' + rich(c.oneLine || c.title) + '</div>'
+        + (c.easy ? '<details class="ex-more"><summary>비유로 이해하기</summary><p>' + rich(c.easy) + '</p></details>' : '')]);
+    }
+    return rows.map((r) => '<div class="fb-row"><div class="fb-label">' + r[0] + '</div><div class="fb-text">' + r[1] + '</div></div>').join('');
+  }
+
   function showFeedback(q, kind, opts) {
     opts = opts || {};
     const v = VERDICT[kind];
@@ -1110,7 +1132,7 @@
         </div>
         ${opts.extra || ''}
         ${opts.hideAnswer ? '' : `<div class="fb-row"><div class="fb-label">${q.type === 'essay' ? '모범답안' : '정답'}</div><div class="fb-answer">${answerHTML(q)}</div></div>`}
-        ${q.explanation ? `<div class="fb-row"><div class="fb-label">해설</div><div class="fb-text">${rich(q.explanation)}</div></div>` : ''}
+        ${explainHTML(q)}
         <div class="fb-source">출처: ${esc(q.source || '-')}</div>
         ${isSelf ? `
           <div class="fb-row"><div class="fb-label">스스로 채점</div></div>
@@ -1288,7 +1310,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
         <div class="fb-row"><div class="fb-label">문제</div><div>${q.type === 'blank' ? esc(plain(q.q)) : rich(q.q)}</div></div>
         ${q.type === 'mc' ? `<div class="fb-row"><div class="fb-label">보기</div><div class="fb-text">${q.choices.map((c, i) => `${i + 1}. ${esc(c)}`).join('<br>')}</div></div>` : ''}
         <div class="fb-row"><div class="fb-label">${q.type === 'essay' ? '모범답안' : '정답'}</div><div class="fb-answer">${answerHTML(q)}</div></div>
-        ${q.explanation ? `<div class="fb-row"><div class="fb-label">해설</div><div class="fb-text">${rich(q.explanation)}</div></div>` : ''}
+        ${explainHTML(q)}
         <div class="fb-actions">
           ${concept ? `<button class="btn btn-soft btn-sm" data-act="concept" data-id="${esc(q.conceptId)}">${icon('book', 'icon-sm')} 개념 보기</button>` : ''}
           <button class="btn btn-ghost btn-sm" data-act="report" data-id="${esc(q.id)}">${icon('flag', 'icon-sm')} 문제 신고</button>
