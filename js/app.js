@@ -864,6 +864,7 @@
         ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '빈칸·객관식 오답을 2번 연속 맞힐 때까지 (서술형은 따로)', pending)}
       </div>
       <div class="modes-sub">
+        ${compact('top-wrong', 'target', 't-rose', '많이 틀린 문제 TOP 10', '내가 가장 많이 틀린 10문제', topWrongIds(10).length)}
         ${compact('essay-top', 'star', 't-amber', '서술형 핵심 10', '가장 나올 만한 사고실험 10개 주제', ESSAY_TOP.filter((id) => QMAP[id]).length)}
         ${typeCard('essay', 'pencil', 't-rose', '서술형만 모아 풀기', '사고실험이 의미하는 것 쓰기')}
         ${compact('wrong-essay', 'repeat', 't-rose', '서술형 오답 반복', '틀리거나 애매했던 서술형만', pendingEssay)}
@@ -899,6 +900,13 @@
   // 시험에 나올 가능성이 가장 높은 서술형 (퀴즈에 나왔고 강의에서 강조): 10개 주제
   const ESSAY_TOP = ['e-veil', 'e-idol', 'e-drowning', 'e-chickengame', 'e-bat', 'e-mary', 'e-chinese', 'e-zombie', 'e-inverted', 'e-vat', 'e-clock-stopped', 'e-watch'];
 
+  // 내가 가장 많이 틀린 문제 (틀린 횟수 많은 순, 같으면 최근 순). 오답노트에서 제외한 문제는 뺌
+  function topWrongIds(n) {
+    return QUESTIONS.filter((q) => { const p = prog(q.id); return p && p.w > 0 && !p.x; })
+      .sort((a, b) => (prog(b.id).w - prog(a.id).w) || (prog(b.id).t - prog(a.id).t))
+      .slice(0, n).map((q) => q.id);
+  }
+
   function startSession(mode, opts) {
     opts = opts || {};
     let ids = [];
@@ -925,13 +933,14 @@
       case 'type': ids = pick((q) => q.type === opts.type); label = (TYPE_LABEL[opts.type] || '유형별') + '만 모아 풀기'; break;
       case 'concept': ids = pick((q) => q.conceptId === opts.concept); label = (CONCEPTS[opts.concept] || {}).title || '개념별'; break;
       case 'wrong': ids = wrongPendingIds().filter((id) => QMAP[id].type !== 'essay'); label = '오답 반복 (빈칸·객관식)'; repeat = true; break;
+      case 'top-wrong': ids = topWrongIds(10); label = '많이 틀린 문제 TOP 10'; ordered = true; break;
       case 'essay-top': ids = ESSAY_TOP.filter((id) => QMAP[id]); label = '서술형 핵심 10'; break;
       case 'wrong-essay': ids = wrongPendingIds().filter((id) => QMAP[id].type === 'essay'); label = '서술형 오답 반복'; repeat = true; break;
       case 'custom': ids = (opts.ids || []).filter((id) => QMAP[id]); label = opts.label || '선택한 문제'; repeat = true; break;
       default: return;
     }
     if (!ids.length) {
-      toast(mode === 'wrong' ? '빈칸·객관식 오답이 없어요 👏' : mode === 'wrong-essay' ? '서술형 오답이 없어요 👏' : '풀 문제가 없어요');
+      toast(mode === 'top-wrong' ? '아직 틀린 문제가 없어요' : mode === 'wrong' ? '빈칸·객관식 오답이 없어요 👏' : mode === 'wrong-essay' ? '서술형 오답이 없어요 👏' : '풀 문제가 없어요');
       return;
     }
     if (!ordered) ids = shuffle(ids);
@@ -1529,6 +1538,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
           return `<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">`
             + (no ? `<button class="btn btn-accent btn-lg" data-act="start" data-mode="wrong">${icon('repeat')} 빈칸·객관식 오답 반복 · ${no}</button>` : '')
             + (ne ? `<button class="btn btn-ghost btn-lg" data-act="start" data-mode="wrong-essay">${icon('pencil')} 서술형 오답 반복 · ${ne}</button>` : '')
+            + `<button class="btn btn-ghost btn-lg" data-act="start" data-mode="top-wrong">${icon('target')} 많이 틀린 TOP 10</button>`
             + `</div>`;
         })() : ''}
       </div>
