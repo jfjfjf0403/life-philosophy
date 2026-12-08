@@ -1097,6 +1097,37 @@
   };
 
 
+  // 문제 문장 속 표현 → 관련 사고실험 카드
+  const EXP_ALIAS = [
+    [['겁쟁이 게임', '치킨 게임'], 'x-chickengame'], [['죄수의 딜레마'], 'x-prisoner'], [['공유지의 비극'], 'x-commons'],
+    [['동막골'], 'x-dongmak'], [['깨끗한 집', '하숙집', '청소할 의무'], 'x-boarding'], [['무지의 장막'], 'x-veil'],
+    [['원탑', '아이돌'], 'x-idol'], [['물에 빠진 아이', '연못'], 'x-drowning'], [['구명보트', '배에 탄 사람'], 'x-lifeboat'],
+    [['신장 투석기'], 'x-dialysis'], [['히틀러', '태극기'], 'x-hitler'], [['방앗간'], 'x-mill'], [['이너스페이스'], 'x-innerspace'],
+    [['촉촉함', '물 분자'], 'x-water'], [['H₂O'], 'x-h2o'], [['백범'], 'x-kimgu'], [['박쥐'], 'x-bat'], [['흑백방', '메리'], 'x-mary'],
+    [['딱정벌레'], 'x-beetle'], [['시계이듯', '시계를 시계'], 'x-clock'], [['튜링 테스트', '모방 게임'], 'x-turing'],
+    [['중국어 방'], 'x-chinese'], [['감각질이 없는', '철학적 좀비'], 'x-zombie'], [['감각질이 뒤집힌', '뒤집힌 존재'], 'x-inverted'],
+    [['C-신경섬유'], 'x-cfiber'], [['몸(물질) 없는', '물질 없는 정신', '몸 없는 마음'], 'x-demon-mind'],
+    [['동굴'], 'x-cave'], [['밀랍'], 'x-wax'], [['꿈의 논증', '꿈에서'], 'x-dream'], [['악마의 가설', '전지전능한 악마', '전지전능한 존재'], 'x-demon'],
+    [['통 속의 뇌'], 'x-vat'], [['매트릭스'], 'x-matrix'], [['사고실험 112', '3시 40분'], 'x-clock-stopped'], [['전화 교환실'], 'x-phone'],
+    [['아담'], 'x-adam'], [['지각되지 않는'], 'x-room'], [['열등감'], 'x-inferiority'], [['닭대가리'], 'x-chicken'],
+    [['믿을 만한 사람', '선결 문제'], 'x-begging'], [['토끼', '오리'], 'x-duckrabbit'], [['엑스선'], 'x-xray'], [['초랑색', '에메랄드'], 'x-grue'],
+    [['불로초'], 'x-elixir'], [['완벽한 섬', '완벽한 여성'], 'x-island'], [['설계 논증', '시계와 눈'], 'x-watch'], [['파스칼'], 'x-pascal'],
+    [['포악한 개'], 'x-dog'], [['무고한 어린이', '처벌한 결과'], 'x-punish'], [['최초의 원인', '제1 원인', '우주론적 논증'], 'x-firstcause'],
+  ];
+  let EXP_BY_ID = null;
+  function expsFor(q) {
+    if (!EXP_BY_ID) {
+      EXP_BY_ID = {};
+      (CB.weeks || []).forEach((w) => (w.concepts || []).forEach((c) => (c.exps || []).forEach((x) => { EXP_BY_ID[x.id] = x; })));
+    }
+    const text = [q.q].concat(q.type === 'mc' ? q.choices : []).join(' ');
+    const out = [];
+    EXP_ALIAS.forEach(([keys, id]) => {
+      if (out.length < 3 && EXP_BY_ID[id] && keys.some((k) => text.includes(k)) && !out.includes(EXP_BY_ID[id])) out.push(EXP_BY_ID[id]);
+    });
+    return out;
+  }
+
   // 문제 해설 블록 (피드백·오답노트 공용)
   function explainHTML(q) {
     const G = window.GLOSSARY || {};
@@ -1116,6 +1147,12 @@
       const kws = (q.keywords || []).map((g) => '<span class="ex-kw">' + esc(g[0]) + '</span>').join('');
       rows.push(['채점 포인트', (kws ? '<div class="ex-kws">' + kws + '</div>' : '')
         + '<div class="ex-howto">이 단어들이 들어가면 핵심을 쓴 거예요. 쓰는 순서: 상황 한 줄 요약 → 그래서 무엇을 보여 주는지 → 어떤 이론을 지지·반박하는지.</div>']);
+    }
+    if (q.type !== 'essay') {
+      const xs = expsFor(q);
+      if (xs.length) rows.push(['사고실험 내용', xs.map((x) => '<div class="ex-exp"><div class="ex-exp-name">' + esc(x.name) + '</div>'
+        + '<div><span class="wt-tag ex-tag">상황</span>' + esc(x.story) + '</div>'
+        + '<div><span class="wt-tag wt-ans">의미</span>' + esc(x.meaning) + '</div></div>').join('')]);
     }
     if (q.explanation) rows.push(['해설', rich(q.explanation)]);
     if (c) {

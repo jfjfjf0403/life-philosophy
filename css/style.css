@@ -1149,3 +1149,8 @@ textarea.field { min-height: 100px; resize: vertical; }
 .wt-mine { background: var(--bad-soft); color: var(--bad); }
 .wt-ans { background: var(--ok-soft); color: var(--ok); }
 .wt-why { font-size: 13.5px; color: var(--ink-3); }
+
+/* 해설 속 사고실험 내용 */
+.ex-exp { display: grid; gap: 4px; padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); line-height: 1.65; }
+.ex-exp-name { font-weight: 800; color: var(--accent); }
+.ex-tag { background: var(--accent-soft); color: var(--accent); }
