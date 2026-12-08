@@ -977,7 +977,6 @@
           <div class="qmeta">
             <span class="chip chip-accent">${TYPE_LABEL[q.type]}</span>
             <span class="chip">${q.week}주차</span>
-            ${concept ? `<span class="chip">${esc(concept.title)}</span>` : ''}
             ${prog(q.id) && prog(q.id).w ? `<span class="chip chip-bad">전에 ${prog(q.id).w}번 틀림</span>` : ''}
           </div>
           ${body}
