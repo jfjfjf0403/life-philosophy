@@ -809,7 +809,9 @@
   // ---------------------------------------------------------------- 문제 풀기: 모드 선택
   function renderPractice() {
     const count = (fn) => QUESTIONS.filter(fn).length;
-    const pending = wrongPendingIds().length;
+    const pendingIds = wrongPendingIds();
+    const pending = pendingIds.filter((id) => QMAP[id].type !== 'essay').length;
+    const pendingEssay = pendingIds.length - pending;
     const unseen = count((q) => !prog(q.id));
     const mode = (m, ic, tint, stepLbl, title, desc, n, extra) => `
       <button class="card mode ${extra || ''}" data-act="start" data-mode="${m}">
@@ -851,10 +853,11 @@
       <div class="modes">
         ${mode('warmup', 'zap', 't-amber', 'STEP 1', '워밍업', '퀴즈 원문 객관식으로 개념 다지기', count((q) => ['mc', 'ox', 'short'].includes(q.type)))}
         ${mode('exam', 'pencil', 't-violet', 'STEP 2 · 추천', '실전 모의고사', '빈칸 20 + 서술형 5 · 안 푼 문제부터 나와요', 25, 'featured')}
-        ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '2번 연속(3번 이상 틀린 건 3번) 맞힐 때까지 계속 나와요', pending)}
+        ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '빈칸·객관식 오답을 연속으로 맞힐 때까지 (서술형은 따로)', pending)}
       </div>
       <div class="modes-sub">
         ${typeCard('essay', 'pencil', 't-rose', '서술형만 모아 풀기', '사고실험이 의미하는 것 쓰기')}
+        ${compact('wrong-essay', 'repeat', 't-rose', '서술형 오답 반복', '틀리거나 애매했던 서술형만', pendingEssay)}
         ${typeCard('mc', 'check', 't-amber', '객관식만 모아 풀기', '퀴즈 원문 객관식')}
         ${typeCard('blank', 'target', 't-violet', '빈칸만 모아 풀기', '시험과 같은 괄호 넣기')}
         ${compact('all', 'shuffle', 't-sky', '전체 섞기', '모든 유형을 무작위로', QUESTIONS.length)}
@@ -909,12 +912,13 @@
       case 'week': ids = pick((q) => q.week === opts.week); label = `${opts.week}주차`; break;
       case 'type': ids = pick((q) => q.type === opts.type); label = (TYPE_LABEL[opts.type] || '유형별') + '만 모아 풀기'; break;
       case 'concept': ids = pick((q) => q.conceptId === opts.concept); label = (CONCEPTS[opts.concept] || {}).title || '개념별'; break;
-      case 'wrong': ids = wrongPendingIds(); label = '오답 반복'; repeat = true; break;
+      case 'wrong': ids = wrongPendingIds().filter((id) => QMAP[id].type !== 'essay'); label = '오답 반복 (빈칸·객관식)'; repeat = true; break;
+      case 'wrong-essay': ids = wrongPendingIds().filter((id) => QMAP[id].type === 'essay'); label = '서술형 오답 반복'; repeat = true; break;
       case 'custom': ids = (opts.ids || []).filter((id) => QMAP[id]); label = opts.label || '선택한 문제'; repeat = true; break;
       default: return;
     }
     if (!ids.length) {
-      toast(mode === 'wrong' ? '오답 대기 중인 문제가 없어요 👏' : '풀 문제가 없어요');
+      toast(mode === 'wrong' ? '빈칸·객관식 오답이 없어요 👏' : mode === 'wrong-essay' ? '서술형 오답이 없어요 👏' : '풀 문제가 없어요');
       return;
     }
     if (!ordered) ids = shuffle(ids);
@@ -1504,7 +1508,14 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
           <h1 class="page-title">오답노트</h1>
           <p class="page-sub">틀린 문제는 2번 연속 맞혀야 여기서 빠져요. 3번 이상 틀린 문제는 3번 연속이에요.</p>
         </div>
-        ${pending.length ? `<button class="btn btn-accent btn-lg" style="margin-left:auto" data-act="start" data-mode="wrong">${icon('repeat')} 오답 반복 시작 · ${pending.length}</button>` : ''}
+        ${pending.length ? (() => {
+          const ne = pending.filter((q) => q.type === 'essay').length;
+          const no = pending.length - ne;
+          return `<div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">`
+            + (no ? `<button class="btn btn-accent btn-lg" data-act="start" data-mode="wrong">${icon('repeat')} 빈칸·객관식 오답 반복 · ${no}</button>` : '')
+            + (ne ? `<button class="btn btn-ghost btn-lg" data-act="start" data-mode="wrong-essay">${icon('pencil')} 서술형 오답 반복 · ${ne}</button>` : '')
+            + `</div>`;
+        })() : ''}
       </div>
       <div class="tabs">
         <button data-tab="pending" class="${tab === 'pending' ? 'on' : ''}">오답 대기 ${pending.length}</button>
