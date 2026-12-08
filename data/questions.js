@@ -414,6 +414,69 @@
     });
   })));
 
+  // ---------------------------------------------------------------- 핵심어 빈칸 (자동 생성)
+  // 같은 문장에서 사소한 단어 대신 핵심 용어(이론·철학자·사고실험 이름)를 뚫은 버전
+  (function () {
+    const KEY = [
+      // 5장
+      '만인의 만인에 대한 투쟁', '죄수의 딜레마', '공유지의 비극', '치킨 게임', '자연 상태', '사회계약론', '사회 계약론', '사회계약',
+      '시민 불복종', '분배적 정의', '무지의 장막', '원초적 상황', '성인의 윤리', '구명보트 지구', '강제 노동', '신장 투석기',
+      '홉스', '로크', '롤스', '노직', '마르크스', '소크라테스',
+      // 6장
+      '실체 이원론', '속성 이원론', '이원론', '동일론', '일원론', '기능론', '제거론', '심신 문제', '감각질', '철학적 좀비',
+      '튜링 테스트', '중국어 방', '인과적 역할', '주관적 경험', '다른 사람의 마음', '유아론', 'C-신경섬유', '플로지스톤',
+      '데카르트', '라이프니츠', '비트겐슈타인', '존 설', '딱정벌레', '박쥐', '흑백방',
+      // 7장
+      '방법적 회의', '악마의 가설', '꿈의 논증', '통 속의 뇌', '명석판명', '회의론', '이성론', '합리론', '경험론', '본유 관념',
+      '상식 실재론', '직접 실재론', '표상적 실재론', '관념론', '지각의 다발', '표상', '정당화된 참인 믿음', '게티어',
+      '동굴의 비유', '밀랍의 비유', '플라톤', '버클리', '매트릭스',
+      // 8장
+      '사이비 과학', '정신분석학', '변증법적 유물론', '자연의 제일성', '귀납의 원리', '선결 문제 요구', '순환 논증',
+      '귀납의 새로운 수수께끼', '초랑색', '이론 의존적', '반증', '귀납', '연역', '포퍼', '러셀', '굿맨', '흄', '프로이트',
+      // 9장
+      '우주론적 논증', '존재론적 논증', '설계 논증', '기적에 의한 논증', '파스칼의 내기', '실용주의 논증', '악의 문제',
+      '입증의 책임', '유신론', '무신론', '불가지론', '자연신학', '변신론', '자유의지', '제1 원인', '아퀴나스', '안셀무스', '페일리', '칸트',
+    ].sort((a, b) => b.length - a.length);
+
+    // "홉스은(는)" → "홉스는" 처럼 채워 넣은 단어 뒤 조사 표시를 정리
+    const hasBatchim = (ch) => {
+      const c = ch.charCodeAt(0);
+      if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 !== 0;
+      return /[0-9LMNRlmnr]/.test(ch); // 영문·숫자는 대략
+    };
+    const isRieul = (ch) => { const c = ch.charCodeAt(0); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 === 8; };
+    const fixJosa = (t) => t
+      .replace(/([가-힣A-Za-z0-9])(은\(는\)|이\(가\)|을\(를\)|과\(와\)|와\(과\))/g, (m, ch, j) => {
+        const two = { '은(는)': ['은', '는'], '이(가)': ['이', '가'], '을(를)': ['을', '를'], '과(와)': ['과', '와'], '와(과)': ['과', '와'] }[j];
+        return ch + (hasBatchim(ch) ? two[0] : two[1]);
+      })
+      .replace(/([가-힣A-Za-z0-9])\(이\)/g, (m, ch) => ch + (hasBatchim(ch) ? '이' : ''))
+      .replace(/([가-힣A-Za-z0-9])\(으\)/g, (m, ch) => ch + (hasBatchim(ch) && !isRieul(ch) ? '으' : ''));
+    const count = (str, t) => str.split(t).length - 1;
+    const seen = new Set(Q.filter((q) => q.type === 'blank').map((q) => q.q));
+    const extra = [];
+    Q.filter((q) => q.type === 'blank').forEach((q) => {
+      const answers = q.blanks.map((b) => b[0]);
+      const filled = fixJosa(q.q.replace(/\{\{(\d+)\}\}/g, (m, n) => q.blanks[Number(n) - 1][0]));
+      const used = [];
+      KEY.forEach((term) => {
+        if (answers.some((a) => a.includes(term) || term.includes(a))) return; // 이미 뚫린 단어
+        if (used.some((u) => u.includes(term))) return; // 더 긴 핵심어의 일부
+        if (count(q.q, term) !== 1 || count(filled, term) !== 1) return; // 한 번만 나와야 정답이 안 보임
+        used.push(term);
+        const text = filled.replace(term, '{{1}}');
+        if (seen.has(text)) return;
+        seen.add(text);
+        extra.push({
+          id: 'k-' + q.id + '-' + used.length, type: 'blank', week: q.week, conceptId: q.conceptId,
+          source: '핵심어 빈칸 · ' + q.source, q: text, blanks: [[term]],
+          explanation: '원래 문장의 다른 단어 대신 핵심 용어 "' + term + '"을(를) 뚫은 문제예요. 시험은 이런 핵심 용어를 정확히 쓰게 할 가능성이 커요.' + (q.explanation ? ' ' + q.explanation : ''),
+        });
+      });
+    });
+    extra.forEach((x) => Q.push(x));
+  })();
+
   window.QUESTION_BANK = {
     meta: { sample: false, updated: '2026-12-08' },
     questions: Q,
