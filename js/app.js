@@ -1227,12 +1227,38 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
     else { commit(false); showFeedback(q, 'bad', { extra: r.near ? STRICT_NOTE : '' }); }
   }
 
+  // 입력한 단어가 용어 사전에 있는 철학 용어인지 찾기 (예: '동일론자' → '동일론')
+  let termIndex = null;
+  function lookupTerm(input) {
+    const G = window.GLOSSARY || {};
+    if (!termIndex) {
+      termIndex = {};
+      Object.keys(G).forEach((k) => { if (k.length >= 2) termIndex[norm(k)] = k; });
+    }
+    const n = norm(input);
+    if (n.length < 2) return null;
+    const tries = [n, n.replace(/(자|적|의|이다|다)$/, ''), n.replace(/론자$/, '론')];
+    for (const t of tries) if (termIndex[t]) return termIndex[t];
+    return null;
+  }
+  function wrongTermHTML(pairs) {
+    const G = window.GLOSSARY || {};
+    if (!pairs.length) return '';
+    return '<div class="fb-row"><div class="fb-label">내가 쓴 답은 왜 틀렸나</div><div class="fb-text">'
+      + pairs.map(([mine, ans]) => '<div class="wrong-term">'
+        + '<div><span class="wt-tag wt-mine">내 답</span><b>' + esc(mine) + '</b> — ' + esc(G[mine]) + '</div>'
+        + '<div><span class="wt-tag wt-ans">정답</span><b>' + esc(ans) + '</b> — ' + esc(G[ans] || '이 문장이 묻는 개념') + '</div>'
+        + '<div class="wt-why">→ 이 문장은 "' + esc(ans) + '"을(를) 설명하는 문장이라 "' + esc(mine) + '"은(는) 들어갈 수 없어요. 두 개념의 차이를 위 뜻으로 비교해 보세요.</div>'
+        + '</div>').join('') + '</div></div>';
+  }
+
   function gradeBlank(q) {
     if (cur.phase !== 'answer') return;
     const inputs = $$('.blank-input');
     if (inputs.every((x) => !norm(x.value))) { toast('빈칸을 채워주세요'); inputs[0].focus(); return; }
     let allOk = true;
     let onlyNear = true;
+    const wrongTerms = [];
     inputs.forEach((inp) => {
       const answers = q.blanks[Number(inp.dataset.b)];
       const r = matchAny(inp.value, answers);
@@ -1242,6 +1268,8 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
       } else {
         allOk = false;
         if (!r.near) onlyNear = false;
+        const mine = r.near ? null : lookupTerm(inp.value);
+        if (mine && norm(mine) !== norm(answers[0])) wrongTerms.push([mine, answers[0]]);
         inp.classList.add('wrong');
         if (!inp.value.trim()) inp.value = '(빈칸)';
         inp.insertAdjacentHTML('afterend', `<span class="blank-fix">→ ${esc(answers[0])}</span>`);
@@ -1249,7 +1277,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
     });
     $('#submitBtn').remove();
     if (allOk) { commit(true); showFeedback(q, 'ok', { hideAnswer: true }); }
-    else { commit(false); showFeedback(q, 'bad', { extra: onlyNear ? STRICT_NOTE : '' }); }
+    else { commit(false); showFeedback(q, 'bad', { extra: (onlyNear ? STRICT_NOTE : '') + wrongTermHTML(wrongTerms) }); }
   }
 
   function gradeEssay(q) {
