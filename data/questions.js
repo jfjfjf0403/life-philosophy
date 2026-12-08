@@ -573,18 +573,20 @@
       'w9-b11', 'w9-b12', 'w9-b13', 'k-q9-02-1', 'w9-b14', 'w9-b15', 'k-q9-01-1', 'w9-b16', 'w9-b20', 'w9-b17', 'w9-b18',
       'w9-b25', 'w9-b19', 'w9-b21', 'w9-b24',
       // 서술형
-      'w5-e10', 'e-hobbes', 'e-chickengame', 'e-socrates', 'e-hitler', 'e-veil', 'e-idol', 'e-drowning', 'e-lifeboat',
-      'w6-e10', 'e-demon-mind', 'e-innerspace', 'e-water', 'e-bat', 'e-mary', 'e-beetle', 'e-clock', 'e-turing', 'e-chinese',
+      'e-chickengame', 'e-boarding', 'e-hitler', 'e-veil', 'e-idol', 'e-drowning', 'e-lifeboat',
+      'e-demon-mind', 'e-innerspace', 'e-water', 'e-bat', 'e-mary', 'e-beetle', 'e-clock', 'e-turing', 'e-chinese',
       'e-zombie', 'e-inverted', 'e-cfiber',
-      'w7-e10', 'w7-e11', 'r7-e01', 'e-cave', 'e-wax', 'e-dream', 'e-demon', 'e-vat', 'e-scope', 'e-clock-stopped',
-      'r8-e01', 'e-inferiority', 'e-chicken', 'e-begging', 'e-duckrabbit',
-      'e-innocent', 'e-island', 'e-firstcause', 'e-watch', 'e-pascal', 'e-evil', 'e-dog', 'e-punish',
+      'e-cave', 'e-wax', 'e-dream', 'e-demon', 'e-vat', 'e-scope', 'e-clock-stopped',
+      'e-inferiority', 'e-chicken', 'e-begging', 'e-duckrabbit',
+      'e-island', 'e-watch', 'e-pascal', 'e-dog', 'e-punish',
     ]);
     for (let i = Q.length - 1; i >= 0; i--) {
       const q = Q[i];
       if (q.type === 'mc') continue; // 퀴즈 원문은 전부 유지
       if (!KEEP.has(q.id)) Q.splice(i, 1);
     }
+    // 시험 서술형은 '사고실험이 의미하는 것'만 묻는다 → 질문 문구 통일
+    Q.forEach((q) => { if (q.type === 'essay') q.q = '이 사고실험이 의미하는 것을 1~2줄로 쓰시오.'; });
   })();
 
   window.QUESTION_BANK = {
