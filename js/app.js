@@ -1446,6 +1446,11 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
     let body = '';
     if (q.type === 'blank') {
       body = '<div class="cram-a cram-blank">' + answerHTML(q) + '</div>';
+    } else if (q.type === 'essay') {
+      body = '<div class="cram-ename">' + esc(q.storyName || '') + '</div>'
+        + (q.story ? '<div class="cram-story">' + esc(q.story) + '</div>' : '')
+        + '<div class="cram-a"><b>모범답안</b>' + esc(q.model) + '</div>'
+        + ((q.keywords || []).length ? '<div class="ex-kws" style="margin-top:8px">' + q.keywords.map((g) => '<span class="ex-kw">' + esc(g[0]) + '</span>').join('') + '</div>' : '');
     } else {
       const story = q.story ? '<div class="cram-story">' + esc(q.story) + '</div>' : '';
       const ans = q.type === 'essay' ? esc(q.model)
@@ -1468,7 +1473,8 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
         const A = prog(a.id), B = prog(b.id);
         return (A.m - B.m) || (B.w - A.w) || (B.t - A.t);
       });
-    const top = mine.slice(0, 20);
+    const top = topWrongIds(10).map((id) => QMAP[id]);
+    const essayTop = ESSAY_TOP.map((id) => QMAP[id]).filter(Boolean);
     // 개념별 내가 틀린 횟수
     const missBy = {};
     mine.forEach((q) => { if (!prog(q.id).m) missBy[q.conceptId] = (missBy[q.conceptId] || 0) + 1; });
@@ -1496,8 +1502,11 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
 
     view.innerHTML = '<div class="page-head"><p class="eyebrow">Final Check</p><h1 class="page-title">시험 직전 요약</h1>'
       + '<p class="page-sub">시험장 가기 전에 이것만. 내가 자주 틀린 문제, 친구들이 많이 틀린 문제, 장별 핵심을 한 화면에 모았어요.</p></div>'
-      + '<div class="cram-head"><h2 class="section-title">내가 자주 틀린 문제 <small>' + (mine.length ? '못 맞힌 것 먼저 · ' + Math.min(20, mine.length) + ' / ' + mine.length : '') + '</small></h2>'
-      + (top.length ? '<button class="btn btn-accent btn-sm" data-act="start" data-mode="custom" data-ids="' + top.map((q) => q.id).join(',') + '" data-label="자주 틀린 문제">' + icon('repeat', 'icon-sm') + ' 이 문제들 다시 풀기</button>' : '') + '</div>'
+      + '<div class="cram-head"><h2 class="section-title">서술형 핵심 10 <small>가장 나올 만한 사고실험 · 모범답안</small></h2>'
+      + '<button class="btn btn-ghost btn-sm" data-act="start" data-mode="essay-top">' + icon('pencil', 'icon-sm') + ' 직접 써 보기</button></div>'
+      + '<div class="cram-grid">' + essayTop.map((q) => cramCard(q, ' ')).join('') + '</div>'
+      + '<div class="cram-head"><h2 class="section-title">내가 가장 많이 틀린 TOP 10 <small>' + (mine.length ? '틀린 횟수 많은 순 · 정답 포함' : '') + '</small></h2>'
+      + (top.length ? '<button class="btn btn-accent btn-sm" data-act="start" data-mode="top-wrong">' + icon('repeat', 'icon-sm') + ' 이 문제들 다시 풀기</button>' : '') + '</div>'
       + (top.length ? '<div class="cram-grid">' + top.map((q) => cramCard(q)).join('') + '</div>'
         : '<div class="card empty"><div class="empty-title">아직 틀린 문제가 없어요</div>모의고사를 풀면 틀리거나 헷갈린(애매) 문제가 여기에 자동으로 모여요</div>')
       + (SHEET_URL ? '<h2 class="section-title">친구들이 많이 틀린 문제</h2><div id="cramGroup" class="cram-grid"><div class="card empty">불러오는 중…</div></div>' : '')
