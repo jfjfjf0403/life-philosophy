@@ -1138,3 +1138,7 @@ textarea.field { min-height: 100px; resize: vertical; }
 .ex-more { margin-top: 6px; }
 .ex-more summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent); }
 .ex-more p { margin: 6px 0 0; color: var(--ink-2); line-height: 1.7; }
+
+/* 서술형 단계별 해설 */
+.ex-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.7; }
+.ex-steps b { color: var(--accent); }

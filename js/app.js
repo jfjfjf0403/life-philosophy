@@ -1106,9 +1106,16 @@
     const defs = terms.filter((t) => G[t]).map((t) => '<li><b>' + esc(t) + '</b> — ' + esc(G[t]) + '</li>');
     if (defs.length) rows.push(['정답 뜻', '<ul class="ex-list">' + defs.join('') + '</ul>']);
     if (q.type === 'essay') {
+      const notes = (window.ESSAY_NOTES || {})[q.id];
+      if (notes) {
+        rows.push(['단계별 해설', '<ol class="ex-steps">' + notes.map((n) => {
+          const i = n.indexOf(':');
+          return '<li>' + (i > 0 && i < 8 ? '<b>' + esc(n.slice(0, i)) + '</b>' + esc(n.slice(i)) : esc(n)) + '</li>';
+        }).join('') + '</ol>']);
+      }
       const kws = (q.keywords || []).map((g) => '<span class="ex-kw">' + esc(g[0]) + '</span>').join('');
       rows.push(['채점 포인트', (kws ? '<div class="ex-kws">' + kws + '</div>' : '')
-        + '<div class="ex-howto">이렇게 쓰면 돼요: ① 상황을 한마디로 요약 → ② 그래서 무엇을 보여 주는지 → ③ 어떤 이론을 지지하거나 반박하는지. 위 단어가 들어가면 시험에서도 핵심을 쓴 거예요.</div>']);
+        + '<div class="ex-howto">이 단어들이 들어가면 핵심을 쓴 거예요. 쓰는 순서: 상황 한 줄 요약 → 그래서 무엇을 보여 주는지 → 어떤 이론을 지지·반박하는지.</div>']);
     }
     if (q.explanation) rows.push(['해설', rich(q.explanation)]);
     if (c) {

@@ -498,7 +498,7 @@
         extra.push({
           id: 'k-' + q.id + '-' + used.length, type: 'blank', week: q.week, conceptId: q.conceptId,
           source: '핵심어 빈칸 · ' + q.source, q: text, blanks: [[term]],
-          explanation: '원래 문장의 다른 단어 대신 핵심 용어 "' + term + '"을(를) 뚫은 문제예요. 시험은 이런 핵심 용어를 정확히 쓰게 할 가능성이 커요.' + (q.explanation ? ' ' + q.explanation : ''),
+          explanation: q.explanation || '',
         });
       });
     });
