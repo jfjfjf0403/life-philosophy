@@ -80,6 +80,7 @@
     state.settings.uid = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   }
   if (![20, 50, 0].includes(state.settings.limit)) state.settings.limit = 20;
+  Object.keys(state.progress || {}).forEach((id) => { const p = state.progress[id]; if (p && !p.m && p.s >= 2) p.m = true; });
   if (!state.life || typeof state.life !== 'object') {
     // 예전 저장값에는 누적 기록이 없으니 지금까지의 기록으로 채움
     const life = { a: 0, c: 0, w: {} };
@@ -219,8 +220,8 @@
     };
   }
 
-  // 마스터에 필요한 연속 정답 수: 3번 이상 틀린 문제는 3번, 나머지는 2번
-  function needStreak(p) { return p && p.w >= 3 ? 3 : 2; }
+  // 마스터에 필요한 연속 정답 수: 항상 2번
+  function needStreak() { return 2; }
 
   function record(qid, ok) {
     const p = state.progress[qid] || (state.progress[qid] = { a: 0, c: 0, w: 0, s: 0, m: false, t: 0 });
@@ -396,7 +397,7 @@
     },
     mastered: {
       title: '마스터 초기화',
-      desc: '마스터 표시를 지워서 다시 연속으로 맞혀야 해요. 틀린 적 있는 문제는 오답 대기로 돌아가요.',
+      desc: '마스터 표시를 지워서 다시 2번 연속 맞혀야 해요. 틀린 적 있는 문제는 오답 대기로 돌아가요.',
       icon: 'star', tint: 't-amber',
       count: (st) => st.mastered,
       run: () => {
@@ -651,7 +652,7 @@
             </div>
             <div>
               <div class="mastery-big">${st.mastered}<small> / ${st.total}</small></div>
-              <div class="mastery-hint">2번 연속 맞히면 마스터<br>(3번 이상 틀린 건 3번)</div>
+              <div class="mastery-hint">2번 연속 맞히면<br>마스터로 쳐요</div>
             </div>
           </div>
         </div>
@@ -664,7 +665,7 @@
       <div class="stats">
         ${stat('chart', 't-sky', '푼 문제', `${st.solved}<small>/ ${st.total}</small>`, `누적 ${st.lifeA}번 풀이`)}
         ${stat('check', 't-green', '정답률', `${st.acc}<small>%</small>`, `${st.correct} / ${st.attempts}`)}
-        ${stat('repeat', 't-rose', '오답 대기', `${st.pending}<small>문제</small>`, '2번 연속(많이 틀린 건 3번) 맞혀야 빠져요')}
+        ${stat('repeat', 't-rose', '오답 대기', `${st.pending}<small>문제</small>`, '2번 연속 맞혀야 빠져요')}
       </div>
       ${sampleBanner()}
 
@@ -673,7 +674,7 @@
         ${step(1, 'book', 't-green', '개념정리 읽기', '가리기 모드를 켜고 핵심 용어를 떠올리며 한 바퀴', 'data-act="go" data-to="#/concepts"', '읽으러 가기')}
         ${step(2, 'zap', 't-amber', '워밍업', `퀴즈 원문 객관식 ${countType(['mc', 'ox', 'short'])}문제로 개념 다지기`, 'data-act="start" data-mode="warmup"', '시작하기')}
         ${step(3, 'pencil', 't-violet', '실전 모의고사', '실제 시험처럼 빈칸 20 + 서술형 5. 여러 판 돌리기', 'data-act="start" data-mode="exam"', '시작하기')}
-        ${step(4, 'repeat', 't-rose', '오답 반복', st.pending ? `틀린 ${st.pending}문제를 연속으로 맞힐 때까지` : '틀린 문제가 생기면 여기서 반복해요', 'data-act="start" data-mode="wrong"', '시작하기')}
+        ${step(4, 'repeat', 't-rose', '오답 반복', st.pending ? `틀린 ${st.pending}문제를 2번 연속 맞힐 때까지` : '틀린 문제가 생기면 여기서 반복해요', 'data-act="start" data-mode="wrong"', '시작하기')}
       </div>
     `;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -853,7 +854,7 @@
       <div class="modes">
         ${mode('warmup', 'zap', 't-amber', 'STEP 1', '워밍업', '퀴즈 원문 객관식으로 개념 다지기', count((q) => ['mc', 'ox', 'short'].includes(q.type)))}
         ${mode('exam', 'pencil', 't-violet', 'STEP 2 · 추천', '실전 모의고사', '빈칸 20 + 서술형 5 · 안 푼 문제부터 나와요', 25, 'featured')}
-        ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '빈칸·객관식 오답을 연속으로 맞힐 때까지 (서술형은 따로)', pending)}
+        ${mode('wrong', 'repeat', 't-rose', 'STEP 3', '오답 반복', '빈칸·객관식 오답을 2번 연속 맞힐 때까지 (서술형은 따로)', pending)}
       </div>
       <div class="modes-sub">
         ${typeCard('essay', 'pencil', 't-rose', '서술형만 모아 풀기', '사고실험이 의미하는 것 쓰기')}
@@ -1364,7 +1365,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
     const c = s.results.filter((r) => r.ok).length;
     const wrongIds = Array.from(new Set(s.results.filter((r) => !r.ok).map((r) => r.qid))).filter((id) => QMAP[id]);
     const pct = n ? Math.round((c / n) * 100) : 0;
-    const msg = s.repeat ? '모두 연속으로 맞혔어요. 정복 완료! 🎉'
+    const msg = s.repeat ? '모두 2번 연속 맞혔어요. 정복 완료! 🎉'
       : pct >= 90 ? '완벽에 가까워요 🎉'
       : pct >= 70 ? '좋아요, 틀린 것만 한 번 더!'
       : pct >= 50 ? '절반은 넘었어요. 오답 반복 가봅시다'
@@ -1506,7 +1507,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
         <div>
           <p class="eyebrow">Review</p>
           <h1 class="page-title">오답노트</h1>
-          <p class="page-sub">틀린 문제는 2번 연속 맞혀야 여기서 빠져요. 3번 이상 틀린 문제는 3번 연속이에요.</p>
+          <p class="page-sub">틀린 문제는 2번 연속 맞혀야 여기서 빠져요.</p>
         </div>
         ${pending.length ? (() => {
           const ne = pending.filter((q) => q.type === 'essay').length;
@@ -1524,7 +1525,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
       ${list.length ? `<div class="qlist">${list.map(qItem).join('')}</div>` : `
         <div class="card empty">
           <div class="empty-title">${tab === 'pending' ? '오답 대기 중인 문제가 없어요' : '아직 극복한 문제가 없어요'}</div>
-          ${tab === 'pending' ? '문제를 풀다가 틀리면 여기에 모여요' : '틀렸던 문제를 연속으로 맞히면 여기로 와요'}
+          ${tab === 'pending' ? '문제를 풀다가 틀리면 여기에 모여요' : '틀렸던 문제를 2번 연속 맞히면 여기로 와요'}
         </div>`}
     `;
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => {
@@ -1540,7 +1541,7 @@ const STRICT_NOTE = `<div class="strict-note">${icon('help', 'icon-sm')} 한 글
       <div class="page-head">
         <p class="eyebrow">Leaderboard</p>
         <h1 class="page-title">랭킹</h1>
-        <p class="page-sub">순위는 <b>마스터한 문제 수</b>(2번 연속 정답, 3번 이상 틀린 건 3번) 기준이에요. 같으면 누적 풀이 수로 비교해요. 기록을 초기화해도 누적은 그대로예요.</p>
+        <p class="page-sub">순위는 <b>마스터한 문제 수</b>(2번 연속 정답) 기준이에요. 같으면 누적 풀이 수로 비교해요. 기록을 초기화해도 누적은 그대로예요.</p>
       </div>`;
 
     if (!SHEET_URL) {
