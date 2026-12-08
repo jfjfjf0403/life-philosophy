@@ -938,8 +938,9 @@
 
     cur = { qid: q.id, phase: 'answer', deferred: false };
     const done = s.total - s.queue.length;
-    const pct = s.repeat ? done / s.total : done / s.total;
-    const countText = s.repeat
+    const looping = s.repeat || (s.missed && s.missed.length);
+    const pct = Math.max(0, Math.min(1, done / s.total));
+    const countText = looping
       ? `남은 문제 ${s.queue.length} · 푼 횟수 ${s.results.length}`
       : `${done + 1} / ${s.total}`;
     const concept = CONCEPTS[q.conceptId];
@@ -1079,6 +1080,11 @@
     if (!s || !cur) return;
     record(cur.qid, ok);
     s.results.push({ qid: cur.qid, ok });
+    // 모의고사가 아니면, 이번에 틀린 문제는 다시 나오게 표시
+    if (!ok && s.mode !== 'exam') {
+      s.missed = s.missed || [];
+      if (!s.missed.includes(cur.qid)) s.missed.push(cur.qid);
+    }
     s.answered = cur.qid;
     save();
   }
@@ -1088,7 +1094,8 @@
     if (!s) return;
     const qid = s.queue.shift();
     const last = s.results[s.results.length - 1];
-    if (s.repeat && last && last.qid === qid) {
+    const retry = s.repeat || (s.missed && s.missed.includes(qid));
+    if (retry && last && last.qid === qid) {
       const p = prog(qid);
       if (!(p && p.m)) {
         if (last.ok) s.queue.push(qid);                                // 한 번 맞힘 → 맨 뒤로
